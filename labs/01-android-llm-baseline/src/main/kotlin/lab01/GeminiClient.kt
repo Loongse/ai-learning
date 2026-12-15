@@ -89,6 +89,11 @@ class GeminiClient(
     }.toString()
 
     fun generateTodo(userText: String): CallResult {
+        // 空/纯空白/纯符号输入在调用前短路：不依赖模型自律，100% 稳定且省一次网络与 token。
+        if (userText.none { it.isLetterOrDigit() }) {
+            val emptyJson = """{"title":"","due_date":null,"priority":"medium","confidence":0.0}"""
+            return CallResult.Ok(emptyJson, CallMetrics(latencyMs = 0), finishReason = "LOCAL_SHORT_CIRCUIT")
+        }
         val payload = requestBody(userText)
         var lastError: CallResult.Err? = null
 

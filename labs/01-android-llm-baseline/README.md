@@ -17,7 +17,7 @@
 - **OkHttp 直连 REST**（暂不用官方 SDK），`x-goog-api-key` 从环境变量读；`responseMimeType=application/json` + `responseSchema` 同时设置，`systemInstruction` 只写业务语义
 - 超时 connect 5s / read 20s / call 35s；最多重试 2 次（1s → 3s 退避 + 抖动，遵守 `Retry-After`）
 - 错误三分类：可重试（429/5xx/超时）、配置错（400/401/403/404，立即失败）、模型行为错（非 `STOP` / JSON 非法 / 越界，不按网络错重试）
-- 目录：`build.gradle.kts`、`src/main/kotlin/`（`Main.kt`、`GeminiClient.kt`、`TodoParser.kt`、`EvalRunner.kt`）、`prompts/v1.txt`、`run-eval`
+- 目录：`build.gradle.kts`、`src/main/kotlin/`（`Main.kt`、`GeminiClient.kt`、`TodoParser.kt`、`EvalRunner.kt`）、`prompts/v1.txt`、`prompts/v2.txt`、`run-eval`
 
 ## 抽取任务
 
@@ -42,6 +42,8 @@
 
 `./run-eval` 输出：L1/L2/L3 通过率 + 延迟 Avg/P95 + Token 消耗 + 失败明细（case id / type / 期望 vs 实际），原始结果写入 `eval-runs/`（已 ignore）。
 
+`cases-holdout.jsonl` 是 4 条未出现在 Prompt few-shot 里的留出用例（空白输入、纯注入、夹带改字段、强制 priority），用于检验 Prompt 改动是否只是“背示例”，判定规则相同。
+
 判定规则（逐条对照 `expected`）：
 
 - 先校验结构：必须是合法 JSON，且只含 `title / due_date / priority / confidence` 四个键，类型正确，`priority ∈ {high, medium, low}`，`confidence ∈ [0,1]`；不满足直接不通过
@@ -55,7 +57,7 @@
 ## 交付要求
 
 - 代码放本目录，Key 从环境变量读（`GEMINI_API_KEY` 或你自己的 `.env`），**不得写进代码或提交**
-- Prompt 放 `prompts/v1.txt`，不硬编码；本目录已给出起步版，可直接改
+- Prompt 按版本放 `prompts/vN.txt`（`v1.txt` 是起点，`v2.txt` 是当前版本，不覆盖旧版便于对比）；不硬编码；本目录已给出起步版，可直接改
 - 跑完把结果填进 `NOTE.md`：通过率、平均耗时、2–3 条典型失败及原因
 - 提交一次 commit，信息如 `lab01: baseline structured-output eval (x/10 pass)`
 
