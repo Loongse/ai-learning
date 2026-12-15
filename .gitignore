@@ -57,6 +57,7 @@ data/
 *.jsonl
 !labs/**/cases.jsonl
 !labs/**/cases-holdout.jsonl
+!labs/**/questions.jsonl
 
 # Caches / logs / eval artifacts
 .cache/
@@ -66,3 +67,5 @@ runs/
 logs/
 eval-runs/
 **/eval-runs/
+# 本地向量索引（可重建，不入库）
+labs/**/index.json

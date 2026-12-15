@@ -28,7 +28,7 @@ ai-learning/
 | LLM API / 结构化输出 | `labs/01-android-llm-baseline/` |
 | 评测集与自动回归 | `labs/01-android-llm-baseline/cases.jsonl` |
 | 端侧推理 / 量化 / 性能遥测 | Sprint 2：`projects/android-edge-assistant/` |
-| RAG / 本地检索 | Sprint 1 末 + Sprint 3 |
+| RAG / 本地检索 | `labs/02-mini-rag/`（Sprint 1 W5，5 题 5/5）；本地检索 Sprint 3 |
 | Agent / 工具调用 | Sprint 1 W7 + Sprint 3 |
 | 端云路由 / 安全合规 | Sprint 3 |
 
@@ -53,4 +53,5 @@ ai-learning/
 ## 当前状态
 
 - [x] Sprint 0：结构瘦身、ROADMAP 重排（S1 W1–W5 / S2 W6–W15 / S3 W16–W24）、`labs/01-android-llm-baseline` 任务卡 + 10 条用例 + `prompts/v1.txt`
-- [ ] Sprint 1（W1–W5）：云端工程基线（纯 Kotlin/JVM Gradle CLI，OkHttp 直连 REST）
+- [x] Sprint 1 · W1/W2/W4/W5：`labs/01-android-llm-baseline`（10 主 + 4 留出用例，Prompt v1→v2 10/10，空输入代码短路）+ `labs/02-mini-rag`（45 chunks，5 题 5/5，Hit@K 3/3，`minScore=0.70`）；交付说明见 `labs/02-mini-rag/SPRINT1_DELIVERY.md`
+- [ ] Sprint 1 · W3：评测集扩到 20+ 条（现 10 主 + 4 留出 = 14）

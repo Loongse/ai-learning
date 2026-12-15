@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# 用法: ./run-eval [--min-score 0.55] [--prompt prompts/rag_v1.txt] [--questions eval/questions.jsonl]
+./gradlew -q run --args="eval $*"
