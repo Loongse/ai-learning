@@ -57,9 +57,11 @@ data/
 *.jsonl
 !labs/**/cases.jsonl
 
-# Caches / logs
+# Caches / logs / eval artifacts
 .cache/
 hf_cache/
 wandb/
 runs/
 logs/
+eval-runs/
+**/eval-runs/

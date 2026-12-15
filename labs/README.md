@@ -14,7 +14,8 @@
 ```text
 labs/NN-主题/
 ├── NOTE.md        # 必填，≤300 字
-├── cases.jsonl    # 评测用例（涉及模型输出时必填）
+├── prompts/v1.txt # 涉及模型时必须：Prompt 按版本命名，不硬编码
+├── cases.jsonl    # 评测用例（涉及模型输出时必填，含 type 字段）
 └── 代码...        # 能跑起来的最小工程
 ```
 

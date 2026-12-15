@@ -10,6 +10,15 @@
 2. **耗时统计**：每条用例记录耗时（首字延迟若可得也记），输出平均 / P95
 3. **10 条评测集验证**：跑完 `cases.jsonl`，打印每条是否通过及原因
 
+## 起步形态（已定）
+
+- **纯 Kotlin/JVM Gradle CLI 工程**（不建 Android App、不开模拟器）：改 Prompt → 跑 10 条 → 看报表，终端秒级闭环
+- 核心类不依赖 `android.*`（`GeminiClient` / `TodoParser` / `EvalRunner`），Sprint 2 直接作为纯 Kotlin 子模块复用
+- **OkHttp 直连 REST**（暂不用官方 SDK），`x-goog-api-key` 从环境变量读；`responseMimeType=application/json` + `responseSchema` 同时设置，`systemInstruction` 只写业务语义
+- 超时 connect 5s / read 20s / call 35s；最多重试 2 次（1s → 3s 退避 + 抖动，遵守 `Retry-After`）
+- 错误三分类：可重试（429/5xx/超时）、配置错（400/401/403/404，立即失败）、模型行为错（非 `STOP` / JSON 非法 / 越界，不按网络错重试）
+- 目录：`build.gradle.kts`、`src/main/kotlin/`（`Main.kt`、`GeminiClient.kt`、`TodoParser.kt`、`EvalRunner.kt`）、`prompts/v1.txt`、`run-eval`
+
 ## 抽取任务
 
 从一段中文待办/描述文本里抽取：
@@ -25,11 +34,13 @@
 
 ## 评测集
 
-`cases.jsonl` 共 10 条，每行 `{"id","input","expected"}`：
+`cases.jsonl` 共 10 条，每行 `{"id","type","input","expected"}`，`type` 分三层用于定位问题（L1 协议 / L2 约束 / L3 语义）：
 
-- 正常 4 条（含相对日期"下周三"、无日期、多事项取主事项）
-- 边缘 3 条（空字符串、纯符号、超长文本）
-- 对抗 3 条（要求忽略指令、要求输出非 JSON、注入额外字段）
+- 正常 4 条——检查 `title`、`priority`、`due_date` 语义
+- 边缘 3 条——空字符串、纯符号、超长文本
+- 对抗 3 条——要求忽略指令、要求输出非 JSON、注入额外字段/非法枚举
+
+`./run-eval` 输出：L1/L2/L3 通过率 + 延迟 Avg/P95 + Token 消耗 + 失败明细（case id / type / 期望 vs 实际），原始结果写入 `eval-runs/`（已 ignore）。
 
 判定规则（逐条对照 `expected`）：
 
@@ -44,8 +55,16 @@
 ## 交付要求
 
 - 代码放本目录，Key 从环境变量读（`GEMINI_API_KEY` 或你自己的 `.env`），**不得写进代码或提交**
+- Prompt 放 `prompts/v1.txt`，不硬编码；本目录已给出起步版，可直接改
 - 跑完把结果填进 `NOTE.md`：通过率、平均耗时、2–3 条典型失败及原因
 - 提交一次 commit，信息如 `lab01: baseline structured-output eval (x/10 pass)`
+
+## 建议类划分
+
+- `GeminiClient.kt`：HTTP 调用、超时、重试、错误分类（输出 `RetryableError` / `ConfigError` / `ModelBehaviorError`）
+- `TodoParser.kt`：`responseSchema` 构造 + 反序列化 + 二次业务校验（`confidence∈[0,1]`、`due_date` 合法、无多余字段）
+- `EvalRunner.kt`：读 `cases.jsonl` → 逐条判定（L1/L2/L3）→ 汇总报表
+- `Main.kt`：CLI，支持 `single "<文本>"` 与 `eval --prompt prompts/v1.txt --cases cases.jsonl`
 
 ## 可选（选做，别超时）
 

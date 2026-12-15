@@ -1,6 +1,6 @@
 # ai-learning
 
-个人 AI 学习仓库。定位：**在职 Android/Kotlin 工程师，用每周 5–8 小时，把 AI 学到能落到工作里**。
+个人 AI 学习仓库。定位：**在职 Android/Kotlin 开发（移动端自动化测试开发方向），每周 5–8 小时**，方向是 **A · 端侧 AI 应用开发**——用测试工程能力做差异化。
 
 ## 三条原则
 
@@ -27,7 +27,7 @@ ai-learning/
 | :--- | :--- |
 | LLM API / 结构化输出 | `labs/01-android-llm-baseline/` |
 | 评测集与自动回归 | `labs/01-android-llm-baseline/cases.jsonl` |
-| 端侧推理 / 量化 / 性能遥测 | Sprint 2 的 labs、projects |
+| 端侧推理 / 量化 / 性能遥测 | `labs/`（Sprint 2）+ `projects/android-edge-bench/` |
 | RAG / 本地检索 | Sprint 1 末 + Sprint 3 |
 | Agent / 工具调用 | Sprint 1 W7 + Sprint 3 |
 | 端云路由 / 安全合规 | Sprint 3 |
@@ -38,7 +38,9 @@ ai-learning/
 
 - **命名**：lab 用 `labs/NN-短横线主题/`（NN 两位数递增）；project 用 `projects/短横线主题/`；周报用 `weekly/2026-Wxx.md`。
 - **NOTE.md 限 300 字**，三节固定：输入输出样例 / 实测性能数据 / 踩的坑。
-- **密钥**：本地放 `.env`（已在 `.gitignore`）；**Android 客户端里严禁硬编码 API Key**，必须走 BFF 鉴权代理。
+- **依赖**：客户/服务端不硬编码 Key（放 `.env` 或请求头，从环境变量读）；**Android 客户端里严禁内置 API Key**，必须走 BFF 鉴权代理。
+- **Prompt 即代码**：涉及模型的每个 lab 里放 `prompts/v1.txt`（迭代就建 `v2.txt`），不把 Prompt 硬编码在代码里，不在根目录另建 prompts 百科。
+- **评测产物**：`./run-eval` 的原始结果写进 `eval-runs/`（已 ignore，不入库），只把结论填进 `NOTE.md`。
 - **大文件不入库**：模型权重（`.task` / `.tflite` / `.gguf` / `.safetensors`）、数据集一律脚本下载或 `.gitignore`。
 
 ## 节奏
@@ -50,5 +52,5 @@ ai-learning/
 
 ## 当前状态
 
-- [x] Sprint 0：结构瘦身、ROADMAP 重排、`labs/01-android-llm-baseline` 任务卡与 10 条评测用例
-- [ ] Sprint 1（W1–W8）：云端工程基线
+- [x] Sprint 0：结构瘦身、ROADMAP 重排（S1 W1–W5 / S2 W6–W15 / S3 W16–W24）、`labs/01-android-llm-baseline` 任务卡 + 10 条用例 + `prompts/v1.txt`
+- [ ] Sprint 1（W1–W5）：云端工程基线（纯 Kotlin/JVM Gradle CLI，OkHttp 直连 REST）
