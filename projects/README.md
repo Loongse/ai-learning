@@ -7,7 +7,7 @@
 | 项目 | 来源 | 目标 |
 | --- | --- | --- |
 | 待定（Sprint 1 产出） | 云端工程基线 | Kotlin 工具：结构化输出 + 评测回归 |
-| `android-edge-llm/` | Sprint 2 产出 | 纯端侧本地推理 App + 真机性能报告 |
+| `android-edge-assistant/` | Sprint 2 产出 | 端侧 AI Android App（LiteRT-LM）+ `BENCHMARK.md` |
 | 综合项目（Sprint 3） | 端云协同 | 端云路由 + 本地轻量 RAG/Agent |
 
 ## 每个 project 的 README 必须包含

@@ -27,7 +27,7 @@ ai-learning/
 | :--- | :--- |
 | LLM API / 结构化输出 | `labs/01-android-llm-baseline/` |
 | 评测集与自动回归 | `labs/01-android-llm-baseline/cases.jsonl` |
-| 端侧推理 / 量化 / 性能遥测 | `labs/`（Sprint 2）+ `projects/android-edge-bench/` |
+| 端侧推理 / 量化 / 性能遥测 | Sprint 2：`projects/android-edge-assistant/` |
 | RAG / 本地检索 | Sprint 1 末 + Sprint 3 |
 | Agent / 工具调用 | Sprint 1 W7 + Sprint 3 |
 | 端云路由 / 安全合规 | Sprint 3 |

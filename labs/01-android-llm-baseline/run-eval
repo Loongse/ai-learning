@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+PROMPT_FILE="${1:-prompts/v1.txt}"
+CASES_FILE="${2:-cases.jsonl}"
+./gradlew -q run --args="eval --prompt ${PROMPT_FILE} --cases ${CASES_FILE}"
