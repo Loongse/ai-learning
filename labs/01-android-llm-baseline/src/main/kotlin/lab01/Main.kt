@@ -16,7 +16,13 @@ fun main(args: Array<String>) {
         System.err.println("找不到 Prompt 文件: ${promptFile.absolutePath}")
         exitProcess(1)
     }
-    val systemPrompt = promptFile.readText().replace("{{today}}", LocalDate.now().toString())
+    val today = argValue(args, "--today")?.let { raw ->
+        runCatching { LocalDate.parse(raw) }.getOrElse {
+            System.err.println("--today 需 YYYY-MM-DD，实际: $raw")
+            exitProcess(1)
+        }
+    } ?: LocalDate.now()
+    val systemPrompt = promptFile.readText().replace("{{today}}", today.toString())
     val client = GeminiClient(apiKey, model, systemPrompt)
 
     when (mode) {
@@ -45,11 +51,11 @@ fun main(args: Array<String>) {
                 System.err.println("找不到用例文件: ${casesFile.absolutePath}")
                 exitProcess(1)
             }
-            println("model=$model prompt=${promptFile.path} cases=${casesFile.path} today=${LocalDate.now()}")
+            println("model=$model prompt=${promptFile.path} cases=${casesFile.path} today=$today")
             EvalRunner(client, model).run(casesFile, promptFile.path)
         }
 
-        else -> println("用法: single --text \"...\" [--prompt prompts/v1.txt] | eval [--prompt prompts/v1.txt] [--cases cases.jsonl]")
+        else -> println("用法: single --text \"...\" [--prompt prompts/v1.txt] [--today YYYY-MM-DD] | eval [--prompt prompts/v2.txt] [--cases cases.jsonl] [--today YYYY-MM-DD]")
     }
 }
 

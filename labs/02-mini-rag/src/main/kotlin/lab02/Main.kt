@@ -75,7 +75,7 @@ fun main(args: Array<String>) {
             EvalRunner(pipeline).run(questionsFile, promptPath, embedModel, genModel)
         }
 
-        else -> println("用法: index | ask --q \"问题\" | eval [--min-score 0.55] [--prompt prompts/rag_v1.txt] [--questions eval/questions.jsonl]")
+        else -> println("用法: index | ask --q \"问题\" | eval [--min-score 0.70] [--prompt prompts/rag_v1.txt] [--questions eval/questions.jsonl]")
     }
 }
 

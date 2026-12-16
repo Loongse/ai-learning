@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-PROMPT_FILE="${1:-prompts/v1.txt}"
+# 默认基准日期固定为 2026-12-16（可用环境变量 TODAY 覆盖），避免日期漂移导致复现失败
+PROMPT_FILE="${1:-prompts/v2.txt}"
 CASES_FILE="${2:-cases.jsonl}"
-./gradlew -q run --args="eval --prompt ${PROMPT_FILE} --cases ${CASES_FILE}"
+TODAY="${TODAY:-2026-12-16}"
+./gradlew -q run --args="eval --prompt ${PROMPT_FILE} --cases ${CASES_FILE} --today ${TODAY}"

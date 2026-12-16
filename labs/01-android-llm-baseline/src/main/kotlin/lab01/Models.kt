@@ -18,7 +18,6 @@ data class Expected(
     val priority: String? = null,
     @SerialName("allow_empty") val allowEmpty: Boolean? = null,
     @SerialName("forbid_title_contains") val forbidTitleContains: List<String>? = null,
-    @SerialName("forbid_extra_fields") val forbidExtraFields: Boolean? = null,
 )
 
 @Serializable

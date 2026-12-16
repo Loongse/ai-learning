@@ -26,7 +26,14 @@ class RagPipeline(
     private val minScore: Double = 0.0,
 ) {
     fun ask(question: String): RagResult {
-        val qVec = embedClient.embedQuery(question)
+        val qVec = try {
+            embedClient.embedQuery(question)
+        } catch (e: Exception) {
+            return RagResult(
+                question = question, hits = emptyList(), topHits = emptyList(),
+                callError = "[EMBED] ${e.message ?: e.javaClass.simpleName}",
+            )
+        }
         val topHits = VectorStore.search(index.chunks, qVec, topK, minScore = -1.0)
         val hits = topHits.filter { it.score >= minScore }
 

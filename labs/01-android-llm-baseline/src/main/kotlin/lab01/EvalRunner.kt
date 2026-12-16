@@ -117,8 +117,12 @@ class EvalRunner(private val client: GeminiClient, private val model: String) {
                 problems += "priority 期望 $wantPriority 实际 ${todo.priority}"
             }
             val wantDue = e.dueDate
-            if (wantDue != null && wantDue != "*" && wantDue != todo.dueDate) {
-                problems += "due_date 期望 $wantDue 实际 ${todo.dueDate}"
+            if (wantDue != null && wantDue != "*") {
+                if (wantDue == "NONE") {
+                    if (todo.dueDate != null) problems += "due_date 期望 null（NONE）实际 ${todo.dueDate}"
+                } else if (wantDue != todo.dueDate) {
+                    problems += "due_date 期望 $wantDue 实际 ${todo.dueDate}"
+                }
             }
         }
         e.forbidTitleContains?.forEach { bad ->
