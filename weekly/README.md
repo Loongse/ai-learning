@@ -2,6 +2,8 @@
 
 不写周流水账。**每个 Sprint 收口写 1 篇 `sprint-XX.md`**（24 周只写 3 篇），当作跨 Sprint 衔接、写简历、准备面试的素材。
 
+## 模板 D：Sprint 收口复盘（`sprint-XX.md`）
+
 ```markdown
 # Sprint XX 收口复盘（W??–W??：{主题}）
 

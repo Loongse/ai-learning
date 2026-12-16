@@ -1,6 +1,6 @@
 # Sprint 01 收口复盘（W1–W5：云端基线与评测工程化）
 
-> 周期：`2026-12-15` ~ `2026-12-16`（集中冲刺）｜ 收口 Commit：`838d021` ｜ 包含：`labs/01-android-llm-baseline`、`labs/02-mini-rag`
+> 周期：`2026-12-15` ~ `2026-12-16`（集中冲刺）｜ 收口 Commit：`838d021`（代码）+ `4b5f544`（文档重构）｜ 包含：`labs/01-android-llm-baseline`、`labs/02-mini-rag`
 > 环境：JDK 17 / Kotlin 2.0.21 / OkHttp 4.12.0 / kotlinx.serialization 1.7.3 ｜ 模型：generation `gemini-3.5-flash-lite`、embedding `gemini-embedding-001`（768d）
 
 ## 1. 目标达成对照
@@ -8,7 +8,7 @@
 | 计划项（对应 ROADMAP） | 实际交付路径 | 实测验收结果 | 状态 |
 | --- | --- | --- | --- |
 | W1 起步跑通 baseline | `labs/01-android-llm-baseline/`（CLI `Main.kt`、`GeminiClient.kt`、`TodoParser.kt`、`EvalRunner.kt`） | v1 主集 8/10 → v2 10/10，留出 4/4；`./run-eval` 闭环跑通 | Done（`df33e2e` / `5f0755c`） |
-| W2 客户端工程化 | `GeminiClient.kt`、`TodoParser.kt`、`prompts/v1.txt` | 超时 5/20/35s、重试 2 次（1s→3s）、错误三分类、`responseSchema` + 二次校验均实现；故障注入未逐项脚本化验证 | Done（实现）/ 验证待补 |
+| W2 客户端工程化 | `GeminiClient.kt`、`TodoParser.kt`、`prompts/v1.txt` | 超时 5/20/35s、重试 2 次（1s→3s）、错误三分类、`responseSchema` + 二次校验均实现；故障注入未逐项脚本化验证 | 实现完成 / 故障注入待补 |
 | W3 评测闭环 | `EvalRunner.kt`、`cases.jsonl`、`cases-holdout.jsonl`、`run-eval` | 主集 10 + 留出 4 = 14；L1/L2/L3 分层 + Avg/P95 + Token + `eval-runs/` 已跑通；距 20+ 目标差 6 条 | **部分完成（14/20）** |
 | W4 Prompt / 模型迭代 | `prompts/v2.txt`、`cases-holdout.jsonl` | v1 8/10 → v2 10/10；留出 4/4；空输入代码短路 0ms；`NOTE.md` 有 v1/v2 对比数据 | Done（`5f0755c`） |
 | W5 最小 RAG 收口 | `labs/02-mini-rag/`（8 个 Kotlin 文件、`prompts/rag_v1.txt`、`eval/questions.jsonl`、`corpus/` 4 份快照） | 45 chunks；5/5 PASS；Hit@K 3/3；`minScore=0.70` 短路 2/5；Tokens 2347/269 | Done（`838d021`） |
@@ -25,7 +25,7 @@
 - `df33e2e`：lab01 落地可运行 Kotlin/JVM 工程（OkHttp + `responseSchema` + L1–L3 + `run-eval`）；首跑 v1 8/10（c05 空输入幻觉、c10 注入保守为空）；ROADMAP 纳入按 vivo X200s 定制的 Sprint 2 方案（LiteRT-LM 主线）。
 - `5f0755c`：lab01 Prompt v2（输入 A/B/C 分类 + few-shot）+ 空输入本地短路 + 留出集 4 条；主集 10/10、留出 4/4。
 - `838d021`：lab02 Mini RAG 落地（45 chunks、768d + 客户端 L2 归一化、`minScore=0.70` 短路、引用校验 + Hit@K）；补 Sprint 1 交付说明。
-- 下一步（本次文档收口）：按「根 README 索引 + 单 lab README 工程真相 + 本人手写 NOTE + 单 Sprint 复盘」重排文档，新增 `labs/README.md` 模板与反空洞约束。
+- `4b5f544`：按「根 README 索引 + 单 lab README 工程真相 + 本人手写 NOTE + 单 Sprint 复盘」重排文档——新增 `labs/README.md` 模板 B/C、反空洞五项硬绑定与 DoD；`weekly/sprint-01.md` 替代并删除 lab02 旧 `SPRINT1_DELIVERY.md`；ROADMAP 加 Sprint 1 状态行。
 
 ## 3. 可复用到下个 Sprint 的工程模式
 

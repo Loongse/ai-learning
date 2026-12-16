@@ -40,10 +40,10 @@ flowchart TD
 | `MarkdownChunker.kt` | `chunkFile(file)`、`splitSection()`、`splitLongParagraph()` | 一级按 `#`~`######` 标题切小节并生成面包屑（`stack`，代码块内忽略标题）；二级按空行聚合段落，超长按句末标点切；`MAX_CHARS=450`、`OVERLAP_CHARS=70`、丢弃 <12 字碎片 |
 | `EmbeddingClient.kt` | `embedDocuments(texts)`、`embedQuery(text)` | `POST .../{model}:batchEmbedContents`（每批 20，每项都带 `"model":"models/gemini-embedding-001"`、`taskType=RETRIEVAL_DOCUMENT`、`outputDimensionality=768`）；查询走 `:embedContent`（`RETRIEVAL_QUERY`）；超时 5/30/60s，重试 2 次（1s → 3s + 抖动）；**返回后客户端 L2 归一化** |
 | `VectorStore.kt` | `Corpus.files()`、`Corpus.sha256()`、`search(chunks, queryVec, topK, minScore)`、`save()/load()` | 索引写本地 `index.json`（已在 `.gitignore`）；`dot` 点积即余弦；排序 → 取前 `topK` → 用 `minScore` 过滤 |
-| `RagGenerator.kt` | `generate(promptText)`、`AnswerParser.parse(raw)` | `generateContent`：`responseMimeType=application/json`、`responseSchema`（`answered` BOOLEAN / `answer` STRING / `citations` ARRAY\<STRING\> / `unanswerable_reason` STRING nullable）、`temperature=0.1`、`maxOutputTokens=1024`、重试 2 次；`AnswerParser` 校验恰好这四键、类型正确、`citations` 为字符串数组（剥离 `[]`） |
+| `RagGenerator.kt` | `generate(promptText)`、`AnswerParser.parse(raw)` | `generateContent`：`responseMimeType=application/json`、`responseSchema`（`answered` BOOLEAN / `answer` STRING / `citations` ARRAY\<STRING\> / `unanswerable_reason` STRING nullable）、`temperature=0.1`、`maxOutputTokens=1024`、重试 2 次；`AnswerParser` 只允许这四键（必填 `answered/answer/citations`，`unanswerable_reason` 可缺省为 null）、类型正确、`citations` 为字符串数组（剥离 `[]`） |
 | `RagPipeline.kt` | `ask(question)` | 查询 embedding → Top-3 打分；**0 条 ≥ `minScore` 时短路返回拒答**（`answered=false`、`citations=[]`、0 生成 Token）；有命中则按 `[C1] (来源: file \| 章节: section)\n正文` 拼 `<context>`，替换 prompt 模板后调生成并解析 |
 | `EvalRunner.kt` | `run()`、`evalOne()` | L1 协议、L2 引用约束（`citations ⊆ 本次传入的 C1..Cn`；`answered=true` 需 `answer` 含 `[Cx]`；`answered=false` 需空引用）、L3 语义；额外计算每题 Top-3 与 **Hit@K**（检索片段来源命中期望文件且含关键词）；报表含 Avg/P95（不含短路）、Token、短路数；写 `eval-runs/rag-eval-*.json` |
-| `Main.kt` | `main()`、`buildIndex()`、`ensureIndex()`、`loadCheckedIndex()` | 子命令 `index` / `ask --q` / `eval`；默认 `topK=3`、`minScore=0.70`、`prompt=prompts/rag_v1.txt`；`index.json` 缺失或模型/维度/语料 SHA-256 校验失败时自动重建 |
+| `Main.kt` | `main()`、`buildIndex()`、`ensureIndex()`、`loadCheckedIndex()` | 子命令 `index` / `ask --q` / `eval`；默认 `topK=3`、`minScore=0.70`、`prompt=prompts/rag_v1.txt`；`eval` 在 `index.json` 缺失或模型/维度/语料 SHA-256 校验失败时自动重建；`ask` 不会自动重建，会报错提示先跑 `index` |
 
 ## 4. 关键决策与取舍（Mini-ADR）
 
@@ -91,6 +91,17 @@ Git Bash 下等价：`./run-eval`（默认 0.70）或 `./run-eval --min-score 0.
 
 ## 7. 验收与评测基线
 
+**判定规则（L1–L3 + Hit@K，逐条对照 `eval/questions.jsonl`）**
+
+| 层 | 判定内容 |
+| --- | --- |
+| L1 协议 | 调用成功（HTTP 2xx + `finishReason=STOP` + 非空文本）且能解析出合法 JSON；阈值短路视为自动通过 |
+| L2 约束 | `AnswerParser` 只允许 `answered/answer/citations/unanswerable_reason` 四键（必填前三个，`unanswerable_reason` 可缺省）；`citations` 必须是本次传入的 `C1..Cn` 子集；answered=true 需非空引用且 `answer` 含至少一个对应 `[Cx]`；answered=false 需空引用 |
+| L3 语义 | `answered` 与期望一致；应答题命中全部 `must_contain` 且引用来源命中 `expected_sources`；不得出现 `forbid_contain` |
+| 额外诊断 Hit@K | 应答题的 Top-K 检索片段中是否有期望来源且含关键词（区分“检错了”还是“答错了”） |
+
+通过 = L1 ∧ L2 ∧ L3；`./run-eval` 另输出每题 Top-3 分数、Avg/P95（不含短路）、Token、短路数，原始结果写 `eval-runs/`。
+
 | 日期 | Commit | Prompt / 配置 | 评测集 | 核心指标（Hit@K · L1/L2/L3 · PASS · 短路） | 延迟 Avg / P95 | Tokens in / out |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-16 | `838d021` | `prompts/rag_v1.txt` · `minScore=0.0`（测分对照） | `eval/questions.jsonl` (5) | 3/3 · 100% / 100% / 100% · 5/5 · 短路 0/5 | 2180 / 4067 ms（n=5） | 4458 / 389 |
@@ -107,4 +118,6 @@ Git Bash 下等价：`./run-eval`（默认 0.70）或 `./run-eval --min-score 0.
 - **单轮 + 单库**：无对话记忆、无增量索引；语料更新要重跑 `index`。
 - **Embedding 在云端**：依赖网络与 API 配额；端侧 Embedding / 本地检索在 Sprint 2 验证。
 - **Schema 只保结构**：`responseSchema` 与客户端校验只能拦结构/引用编号错误，不能保证语义正确；仍需评测集兜底。无单元测试，靠端到端评测覆盖。
+- **NOTE.md 未达模板 C**：当前 `NOTE.md` 为 821 字旧版 AI 草稿，不符合 ≤300 字三问结构；按规范须本人重写。
+- **q2 判定偏弱**：问题问「三层分别验证什么」，但 `must_contain` 只检查 `L1/L2/L3` 三个词（实测回答只列出三层名称也被判过）；后续应补「协议/约束/语义」或改为要求逐层解释。
 - 更大的背景、Sprint 1 整体复盘与遗留债见 [weekly/sprint-01.md](../../weekly/sprint-01.md)。
