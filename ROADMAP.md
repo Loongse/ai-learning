@@ -19,6 +19,8 @@
 
 ## Sprint 1：云端工程基线（W1–W5，5 周）
 
+> 状态（2026-12-16）：W1/W2/W4/W5 已验收；W3 评测集 14/20（主集 10 + 留出 4）待补；复盘与遗留债见 [weekly/sprint-01.md](weekly/sprint-01.md)。
+
 **交付物**：一个纯 Kotlin/JVM Gradle CLI 工具：
 - OkHttp 直连 LLM REST，带 **responseSchema 结构化输出 + 客户端二次校验**
 - 带 **超时 / 重试 / 错误分类（可重试 · 配置错 · 模型行为错）**
