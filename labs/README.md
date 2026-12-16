@@ -6,7 +6,7 @@
 
 `labs/NN-短横线主题/`，NN 两位数递增，做完一个建一个，不预建空壳：
 
-- `01-android-llm-baseline/` — 云端结构化抽取 + 评测闭环（Sprint 1 · W1/W2/W4）
+- `01-android-llm-baseline/` — 云端结构化抽取 + 评测闭环（Sprint 1 · W1/W2/W3/W4）
 - `02-mini-rag/` — 仓库文档的最小 RAG + 引用/拒答评测（Sprint 1 · W5）
 - 后续按 ROADMAP 顺序递增
 

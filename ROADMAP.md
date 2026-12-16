@@ -19,7 +19,7 @@
 
 ## Sprint 1：云端工程基线（W1–W5，5 周）
 
-> 状态（2026-12-16）：W1/W4/W5 已验收；W2 代码完成（断网 / 401 / 超时 / MAX_TOKENS 故障注入未逐项验证）；W3 评测集 14/20（主集 10 + 留出 4）待补；复盘与遗留债见 [weekly/sprint-01.md](weekly/sprint-01.md)。
+> 状态（2026-12-16）：W1/W3/W4/W5 已验收（评测集 12 主 + 8 留出 = 20，全部通过）；W2 代码完成（断网 / 401 / 超时 / MAX_TOKENS 故障注入未逐项验证）；复盘与遗留债见 [weekly/sprint-01.md](weekly/sprint-01.md)。
 
 **交付物**：一个纯 Kotlin/JVM Gradle CLI 工具：
 - OkHttp 直连 LLM REST，带 **responseSchema 结构化输出 + 客户端二次校验**
@@ -40,7 +40,7 @@
 
 > 真机：**vivo X200s**（天玑 9400+ / MT6991 + Immortalis-G925，12/16GB RAM，OriginOS 支持 GMS，**无 AICore / Gemini Nano**）。
 > 选型结论：**LiteRT-LM（CPU/GPU）为主线**（Manifest 需显式声明 OpenCL 原生库，否则 GPU 初始化报错）；MediaPipe GenAI 已过时/维护期，不作主线；**Gemini Nano / ML Kit GenAI 高概率不可用**（vivo 未搭载 AICore）；llama.cpp (JNI) 作备选。
-> 主线顺序：**先在真机把 App 推理链路跑稳 → 再端模型转换与硬件加速 → 最后补齐分发、分级和工程化验证**。
+> 主线顺序：**先在真机把 App 推理链路跑稳 → 再补模型转换与硬件加速 → 最后补齐分发、分级和工程化验证**。
 
 **交付物**：`projects/android-edge-assistant/` —— 可独立安装展示的端侧 AI Android App + `BENCHMARK.md`（架构图、量化对比、加速比、温控与 OOM 边界实测）。
 
@@ -49,7 +49,7 @@
 | W6 | 端侧首跑（不自转模型） | 新建 Android Demo App，引入 LiteRT-LM Kotlin 依赖；从 HuggingFace LiteRT community 下载预转换的 Qwen3-0.6B `.litertlm`（INT4），push 到设备私有目录，协程实现流式输出 | 真机离线（飞行模式）稳定吐流式中文回答；UI 主线程无卡顿/ANR |
 | W7 | 生命周期与内存治理 | Engine 封装进程级单例；初始化移入后台 Dispatcher；首帧加载的取消/重试；正确 `close()` 释放 Conversation/Session；处理切后台、配置变更与取消生成 | 连续对话 20 轮 + 反复进出后台 10 次无泄漏、无 OOM 崩溃；记录冷/热启动加载耗时（验证 cacheDir 复用） |
 | W8 | 硬件加速与降级 | `EngineConfig` 切换 Backend.CPU / GPU（配置 Manifest 原生库声明）/ NPU；写"优先 NPU→GPU→CPU，初始化失败自动降级 CPU"的策略封装 | 同机型 CPU vs GPU/NPU 的 TTFT 与 tokens/s 实测对比表；强制注入 GPU 失败可无感回退 CPU |
-| W9 | 模型转换与量化实掠 | 在 Linux 或 Google Colab 用 `litert-torch` 将 1B–3B HuggingFace 权重转为 `.tflite` 并打包为 `.litertlm`；至少产出 INT8 与 INT4（block32）两版 | 两份自转模型均能在 App 加载运行；记录体积压缩比与中文输出退化样本 |
+| W9 | 模型转换与量化实操 | 在 Linux 或 Google Colab 用 `litert-torch` 将 1B–3B HuggingFace 权重转为 `.tflite` 并打包为 `.litertlm`；至少产出 INT8 与 INT4（block32）两版 | 两份自转模型均能在 App 加载运行；记录体积压缩比与中文输出退化样本 |
 | W10 | 端侧工程化回归套件 | 复用 Sprint 1 的 `cases.jsonl` 与 L1–L3 判定逻辑，写轻量 androidTest（或 adb 触发的内部调试入口），自动在真机跑完 10–20 条用例并抓 `Debug.MemoryInfo` PSS 峰值 | 一键跑出"模型规格 × 后端 (CPU/GPU/NPU)"的精度、TTFT、tokens/s、峰值内存基线表，防隐形劣化 |
 | W11 | 按需下载与模型管理 | 模型按需下载：OkHttp/WorkManager 断点续传 + SHA-256 校验 + 磁盘空间预检 + 原子替换与旧版本清理；若有海外 Play 发布计划，验证 Play for On-device AI（AI Pack） | 杀进程/断网恢复后能续传；校验失败自动清理残件；APK 不含模型权重（增量 ≤30MB） |
 | W12 | 设备分级与温控降级 | `DeviceTierEvaluator`：读可用 RAM、SoC 型号、API Level，分 S（3B/4B）/ A（1B）/ B（禁端侧→云端）三档；接入 PowerManager 监听温控（THERMAL_STATUS_SEVERE 及以上主动限流或切云） | 模拟低内存与高温时路由层自动切档位或提示回退云端，不触发系统杀进程 |
@@ -84,6 +84,8 @@
 | Sprint 1（W1–W5） | Gemini API Structured Outputs 官方文档；Android AI 总览（理解端云定位） | 不要看 LangChain/LangGraph 复杂编排、不要刷 vLLM 分布式部署、不要看 Transformer 完整公式推导视频 |
 | Sprint 2（W6–W15） | LiteRT-LM Android Kotlin 快速上手 + GitHub Kotlin 文档；LiteRT-LM NPU 加速指南 + litert-torch 转换仓库 + Play for On-device AI | 不要看 2023 年前的旧 TensorFlow Lite Interpreter 教程（官方已全面转向 Compiled/CompiledModel API 与 LiteRT-LM）；不要去学 CUDA 算子手写或 LoRA 预训练调参 |
 | Sprint 3（W16–W24） | Gemini Nano 与 AICore 混合架构；ML Kit GenAI APIs（自定义 Prompt / Agent / Embedding） | 不要研究多智能体自洽框架、多租户向量数据库集群（Milvus/ES 调优）；聚焦端侧轻量检索 + 端云无感路由 + 隐私脱敏 |
+
+> Sprint 3 必读中的 Gemini Nano / AICore 作为端云混合架构参考；本机 vivo X200s 无 AICore，真机主线仍以 LiteRT-LM 为主。
 
 > 资料中的版本号/命令以阅读时官方 README 为准；模型转换链路已确认：**GGUF 不能直接转 `.tflite`/`.litertlm`**，LiteRT 生态须从 HuggingFace Safetensors / PyTorch 原始权重出发（HuggingFace → `.tflite` → `.litertlm`，用 `litert-torch`，在 Linux/Colab 跑）。
 

@@ -6,9 +6,10 @@
 
 | 项目 | 来源 | 目标 |
 | --- | --- | --- |
-| 待定（Sprint 1 产出） | 云端工程基线 | Kotlin 工具：结构化输出 + 评测回归 |
 | `android-edge-assistant/` | Sprint 2 产出 | 端侧 AI Android App（LiteRT-LM）+ `BENCHMARK.md` |
 | 综合项目（Sprint 3） | 端云协同 | 端云路由 + 本地轻量 RAG/Agent |
+
+> Sprint 1 的云端基线以 `labs/01-android-llm-baseline`、`labs/02-mini-rag` 收口，不放进 `projects/`；首个完整项目从 Sprint 2 开始。
 
 ## 每个 project 的 README 必须包含
 
